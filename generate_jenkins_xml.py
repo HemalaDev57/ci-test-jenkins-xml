@@ -7,7 +7,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), 'tests'))
 import test_calculator
 
 loader = unittest.TestLoader()
-suite  = loader.loadTestsFromModule(test_calculator)
+# loadTestsFromTestCase returns a flat TestSuite of individual TestCase instances
+suite  = loader.loadTestsFromTestCase(test_calculator.CalculatorTest)
 
 start = time.time()
 runner = unittest.TextTestRunner(stream=open(os.devnull, 'w'), verbosity=0)
@@ -20,16 +21,13 @@ ET.SubElement(s, 'name').text = 'CalculatorTests'
 ET.SubElement(s, 'duration').text = f'{duration:.3f}'
 cases  = ET.SubElement(s, 'cases')
 
-for test, _ in result.failures + result.errors:
-    pass  # handled per-test below
-
 tested = {}
 for test, tb in result.failures:
     tested[test.id()] = ('failure', tb)
 for test, tb in result.errors:
     tested[test.id()] = ('error', tb)
-for test in result.skipped:
-    tested[test[0].id()] = ('skipped', test[1])
+for test, reason in result.skipped:
+    tested[test.id()] = ('skipped', reason)
 
 for test in suite:
     tid   = test.id()
